@@ -33,7 +33,7 @@ router.post("/", async (req, res) => {
 
 
 router.put("/:id", async (req, res) => {
-    // recebe o id passado como parâmetro
+
     const { id } = req.params
 
     const {  modelo, marca, processador, preco, quant } = req.body
@@ -55,10 +55,10 @@ router.put("/:id", async (req, res) => {
 })
 
 router.delete("/:id", async (req, res) => {
-    // recebe o id passado como parâmetro
+
     const { id } = req.params
 
-    // realiza a exclusão da viagem
+ 
     try {
         const notebook = await prisma.notebook.delete({
             where: { id: Number(id) }
@@ -66,6 +66,24 @@ router.delete("/:id", async (req, res) => {
         res.status(200).json(notebook)
     } catch (error) {
         res.status(500).json({ erro: error })
+    }
+})
+
+router.get("/ordenados/preco", async (req, res) => {
+    try {
+        const notebooks = await prisma.notebook.findMany({
+            select: {
+                marca: true,
+                modelo: true,
+                preco: true
+            },
+            orderBy: {
+                preco: "asc"
+            }
+        })
+        res.status(200).json(notebooks)
+    } catch (error) {
+        res.status(500).json({ erro: "Erro ao buscar notebooks ordenados" })
     }
 })
 

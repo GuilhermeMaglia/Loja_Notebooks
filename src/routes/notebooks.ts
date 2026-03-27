@@ -87,5 +87,21 @@ router.get("/ordenados/preco", async (req, res) => {
     }
 })
 
+router.get("/estoque/stats", async (req, res) => {
+    try {
+        const notebooks = await prisma.notebook.aggregate({
+            _avg: {
+                preco: true
+            },
+            _sum: {
+                quant: true
+            }
+        })
+        res.status(200).json(notebooks)
+    } catch (error) {
+        res.status(500).json({erro: "Erro ao consultar status do estoque"})
+    }
+})
+
 
 export default router
